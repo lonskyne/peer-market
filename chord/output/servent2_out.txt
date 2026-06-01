@@ -1,19 +1,18 @@
-09:53:24 - Starting servent [4|localhost|1300]
-09:53:24 - Pausing for 30000 ms
-09:53:26 - Sending message [4|1300|0||NEW_NODE|1200|48]
-09:53:28 - Got message [28|1100|2||WELCOME|1300|4]
-09:53:29 - Sending message [4|1300|1||UPDATE|1100|28]
-09:53:30 - Got message [4|1300|3|1100,1200|UPDATE|1300|4]
-09:53:36 - Got message [24|1400|4||NEW_NODE|1300|4]
-09:53:37 - Sending message [24|1400|2||NEW_NODE|1100|28]
-09:53:41 - Got message [24|1400|5|1100,1200|UPDATE|1300|4]
-09:53:42 - Sending message [24|1400|3|1100,1200,1300|UPDATE|1400|24]
-09:53:46 - Got message [0|1600|0||NEW_NODE|1300|4]
-09:53:46 - Sending message [4|1300|4||WELCOME|1600|0]
-09:53:48 - Got message [0|1600|1||UPDATE|1300|4]
-09:53:49 - Sending message [0|1600|5|1300|UPDATE|1400|24]
-09:53:54 - Pausing for 10000 ms
-09:53:58 - Got message [0|1600|3|2:5|PUT|1300|4]
-09:54:01 - Got message [48|1200|5|2|ASK_GET|1300|4]
-09:54:02 - Sending message [4|1300|6|2:5|TELL_GET|1200|48]
-09:54:04 - Stopping...
+18:19:18 - Starting servent [4|localhost|1300]
+18:19:18 - Pausing for 30000 ms
+18:19:19 - Sending message [4|1300|0||NEW_NODE|1200|48]
+18:19:21 - Got message [28|1100|2||WELCOME|1300|4]
+18:19:22 - Sending message [4|1300|1||UPDATE|1100|28]
+18:19:23 - Got message [4|1300|3|1100,1200|UPDATE|1300|4]
+18:19:23 - [SYS-NEIGHBORS] my_id:4 neighbors:28,48
+18:19:33 - Got message [24|1400|4|1100,1200|UPDATE|1300|4]
+18:19:33 - Sending message [24|1400|2|1100,1200,1300|UPDATE|1400|24]
+18:19:41 - Got message [0|1600|5||NEW_NODE|1300|4]
+18:19:42 - Sending message [4|1300|3||WELCOME|1600|0]
+18:19:43 - Got message [0|1600|1||UPDATE|1300|4]
+18:19:44 - Sending message [0|1600|4|1300|UPDATE|1400|24]
+18:19:48 - Pausing for 10000 ms
+18:19:52 - Got message [0|1600|3|2:5|PUT|1300|4]
+18:19:56 - Got message [48|1200|5|2|ASK_GET|1300|4]
+18:19:57 - Sending message [4|1300|5|2:5|TELL_GET|1200|48]
+18:19:58 - Stopping...

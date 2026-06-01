@@ -1,25 +1,26 @@
-09:53:14 - Starting servent [48|localhost|1200]
-09:53:14 - Pausing for 40000 ms
-09:53:16 - Sending message [48|1200|0||NEW_NODE|1100|28]
-09:53:17 - Got message [28|1100|0||WELCOME|1200|48]
-09:53:17 - Sending message [48|1200|1||UPDATE|1100|28]
-09:53:18 - Got message [48|1200|1|1100|UPDATE|1200|48]
-09:53:26 - Got message [4|1300|0||NEW_NODE|1200|48]
-09:53:26 - Sending message [4|1300|2||NEW_NODE|1100|28]
-09:53:30 - Got message [4|1300|3|1100|UPDATE|1200|48]
-09:53:30 - Sending message [4|1300|3|1100,1200|UPDATE|1300|4]
-09:53:35 - Got message [24|1400|0||NEW_NODE|1200|48]
-09:53:36 - Sending message [24|1400|4||NEW_NODE|1300|4]
-09:53:40 - Got message [24|1400|5|1100|UPDATE|1200|48]
-09:53:41 - Sending message [24|1400|5|1100,1200|UPDATE|1300|4]
-09:53:50 - Got message [0|1600|6|1300,1400,1100|UPDATE|1200|48]
-09:53:51 - Sending message [0|1600|6|1300,1400,1100,1200|UPDATE|1600|0]
-09:53:54 - Pausing for 5000 ms
-09:53:56 - Got message [28|1100|7|2:5|PUT|1200|48]
-09:53:57 - Sending message [48|1200|7|2:5|PUT|1600|0]
-09:53:59 - Please wait...
-09:53:59 - Pausing for 5000 ms
-09:54:00 - Sending message [48|1200|8|2|ASK_GET|1600|0]
-09:54:02 - Got message [4|1300|6|2:5|TELL_GET|1200|48]
-09:54:02 - 2:5
-09:54:04 - Stopping...
+18:19:08 - Starting servent [48|localhost|1200]
+18:19:08 - Pausing for 40000 ms
+18:19:10 - Sending message [48|1200|0||NEW_NODE|1100|28]
+18:19:11 - Got message [28|1100|0||WELCOME|1200|48]
+18:19:12 - Sending message [48|1200|1||UPDATE|1100|28]
+18:19:13 - Got message [48|1200|1|1100|UPDATE|1200|48]
+18:19:13 - [SYS-NEIGHBORS] my_id:48 neighbors:28
+18:19:19 - Got message [4|1300|0||NEW_NODE|1200|48]
+18:19:20 - Sending message [4|1300|2||NEW_NODE|1100|28]
+18:19:22 - Got message [4|1300|3|1100|UPDATE|1200|48]
+18:19:23 - Sending message [4|1300|3|1100,1200|UPDATE|1300|4]
+18:19:32 - Got message [24|1400|5|1100|UPDATE|1200|48]
+18:19:32 - Sending message [24|1400|4|1100,1200|UPDATE|1300|4]
+18:19:39 - Got message [0|1600|0||NEW_NODE|1200|48]
+18:19:41 - Sending message [0|1600|5||NEW_NODE|1300|4]
+18:19:46 - Got message [0|1600|6|1300,1400,1100|UPDATE|1200|48]
+18:19:47 - Sending message [0|1600|6|1300,1400,1100,1200|UPDATE|1600|0]
+18:19:48 - Pausing for 5000 ms
+18:19:49 - Got message [28|1100|7|2:5|PUT|1200|48]
+18:19:50 - Sending message [48|1200|7|2:5|PUT|1600|0]
+18:19:53 - Please wait...
+18:19:53 - Pausing for 5000 ms
+18:19:55 - Sending message [48|1200|8|2|ASK_GET|1600|0]
+18:19:57 - Got message [4|1300|5|2:5|TELL_GET|1200|48]
+18:19:57 - 2:5
+18:19:58 - Stopping...
