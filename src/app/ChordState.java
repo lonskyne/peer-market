@@ -10,7 +10,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
+import app.model.MarketItem;
 import servent.message.AskGetMessage;
 import servent.message.PutMessage;
 import servent.message.WelcomeMessage;
@@ -42,21 +44,25 @@ import servent.message.util.MessageUtil;
 public class ChordState {
 
 	public static int CHORD_SIZE;
+
 	public static int chordHash(int value) {
 		return 61 * value % CHORD_SIZE;
 	}
-	
+
 	private int chordLevel; //log_2(CHORD_SIZE)
-	
+
 	private ServentInfo[] successorTable;
 	private ServentInfo predecessorInfo;
-	
+
 	//we DO NOT use this to send messages, but only to construct the successor table
 	private List<ServentInfo> allNodeInfo;
-	
+
 	private Map<Integer, Integer> valueMap;
 
 	private final Map<Integer, Long> lastSeen = new ConcurrentHashMap<>();
+
+	private final Map<Integer, MarketItem> ownedItems = new ConcurrentHashMap<>();
+	private final Map<Integer, MarketItem> backupItems = new ConcurrentHashMap<>();
 
 	public ChordState() {
 		this.chordLevel = 1;
@@ -68,17 +74,17 @@ public class ChordState {
 			tmp /= 2;
 			this.chordLevel++;
 		}
-		
+
 		successorTable = new ServentInfo[chordLevel];
 		for (int i = 0; i < chordLevel; i++) {
 			successorTable[i] = null;
 		}
-		
+
 		predecessorInfo = null;
 		valueMap = new HashMap<>();
 		allNodeInfo = new ArrayList<>();
 	}
-	
+
 	/**
 	 * This should be called once after we get <code>WELCOME</code> message.
 	 * It sets up our initial value map and our first successor so we can send <code>UPDATE</code>.
@@ -88,14 +94,14 @@ public class ChordState {
 		//set a temporary pointer to next node, for sending of update message
 		successorTable[0] = new ServentInfo("localhost", welcomeMsg.getSenderPort());
 		this.valueMap = welcomeMsg.getValues();
-		
+
 		//tell bootstrap this node is not a collider
 		try {
 			Socket bsSocket = new Socket("localhost", AppConfig.BOOTSTRAP_PORT);
-			
+
 			PrintWriter bsWriter = new PrintWriter(bsSocket.getOutputStream());
 			bsWriter.write("New\n" + AppConfig.myServentInfo.getListenerPort() + "\n");
-			
+
 			bsWriter.flush();
 			bsSocket.close();
 		} catch (UnknownHostException e) {
@@ -115,7 +121,7 @@ public class ChordState {
 		if (!allNodeInfo.isEmpty()) {
 			updateSuccessorTable();
 		}
-		// TODO backup takeover
+		takeoverBackupItems(deadPort);
 	}
 
 	public Map<Integer, Long> getLastSeen() {
@@ -125,19 +131,19 @@ public class ChordState {
 	public int getChordLevel() {
 		return chordLevel;
 	}
-	
+
 	public ServentInfo[] getSuccessorTable() {
 		return successorTable;
 	}
-	
+
 	public int getNextNodePort() {
 		return successorTable[0].getListenerPort();
 	}
-	
+
 	public ServentInfo getPredecessor() {
 		return predecessorInfo;
 	}
-	
+
 	public void setPredecessor(ServentInfo newNodeInfo) {
 		this.predecessorInfo = newNodeInfo;
 	}
@@ -145,11 +151,11 @@ public class ChordState {
 	public Map<Integer, Integer> getValueMap() {
 		return valueMap;
 	}
-	
+
 	public void setValueMap(Map<Integer, Integer> valueMap) {
 		this.valueMap = valueMap;
 	}
-	
+
 	public boolean isCollision(int chordId) {
 		if (chordId == AppConfig.myServentInfo.getChordId()) {
 			return true;
@@ -161,7 +167,7 @@ public class ChordState {
 		}
 		return false;
 	}
-	
+
 	/**
 	 * Returns true if we are the owner of the specified key.
 	 */
@@ -169,10 +175,10 @@ public class ChordState {
 		if (predecessorInfo == null) {
 			return true;
 		}
-		
+
 		int predecessorChordId = predecessorInfo.getChordId();
 		int myChordId = AppConfig.myServentInfo.getChordId();
-		
+
 		if (predecessorChordId < myChordId) { //no overflow
 			if (key <= myChordId && key > predecessorChordId) {
 				return true;
@@ -182,10 +188,10 @@ public class ChordState {
 				return true;
 			}
 		}
-		
+
 		return false;
 	}
-	
+
 	/**
 	 * Main chord operation - find the nearest node to hop to to find a specific key.
 	 * We have to take a value that is smaller than required to make sure we don't overshoot.
@@ -195,10 +201,10 @@ public class ChordState {
 		if (isKeyMine(key)) {
 			return AppConfig.myServentInfo;
 		}
-		
+
 		//normally we start the search from our first successor
 		int startInd = 0;
-		
+
 		//if the key is smaller than us, and we are not the owner,
 		//then all nodes up to CHORD_SIZE will never be the owner,
 		//so we start the search from the first item in our table after CHORD_SIZE
@@ -210,22 +216,22 @@ public class ChordState {
 				skip++;
 			}
 		}
-		
+
 		int previousId = successorTable[startInd].getChordId();
-		
+
 		for (int i = startInd + 1; i < successorTable.length; i++) {
 			if (successorTable[i] == null) {
 				AppConfig.timestampedErrorPrint("Couldn't find successor for " + key);
 				break;
 			}
-			
+
 			int successorId = successorTable[i].getChordId();
-			
+
 			if (successorId >= key) {
-				return successorTable[i-1];
+				return successorTable[i - 1];
 			}
 			if (key > previousId && successorId < previousId) { //overflow
-				return successorTable[i-1];
+				return successorTable[i - 1];
 			}
 			previousId = successorId;
 		}
@@ -236,23 +242,23 @@ public class ChordState {
 
 	private void updateSuccessorTable() {
 		//first node after me has to be successorTable[0]
-		
+
 		int currentNodeIndex = 0;
 		ServentInfo currentNode = allNodeInfo.get(currentNodeIndex);
 		successorTable[0] = currentNode;
-		
+
 		int currentIncrement = 2;
-		
+
 		ServentInfo previousNode = AppConfig.myServentInfo;
-		
+
 		//i is successorTable index
-		for(int i = 1; i < chordLevel; i++, currentIncrement *= 2) {
+		for (int i = 1; i < chordLevel; i++, currentIncrement *= 2) {
 			//we are looking for the node that has larger chordId than this
 			int currentValue = (AppConfig.myServentInfo.getChordId() + currentIncrement) % CHORD_SIZE;
-			
+
 			int currentId = currentNode.getChordId();
 			int previousId = previousNode.getChordId();
-			
+
 			//this loop needs to skip all nodes that have smaller chordId than currentValue
 			while (true) {
 				if (currentValue > currentId) {
@@ -284,29 +290,29 @@ public class ChordState {
 				}
 			}
 		}
-		
+
 	}
 
 	/**
 	 * This method constructs an ordered list of all nodes. They are ordered by chordId, starting from this node.
 	 * Once the list is created, we invoke <code>updateSuccessorTable()</code> to do the rest of the work.
-	 * 
+	 *
 	 */
 	public void addNodes(List<ServentInfo> newNodes) {
 		allNodeInfo.addAll(newNodes);
-		
+
 		allNodeInfo.sort(new Comparator<ServentInfo>() {
-			
+
 			@Override
 			public int compare(ServentInfo o1, ServentInfo o2) {
 				return o1.getChordId() - o2.getChordId();
 			}
-			
+
 		});
-		
+
 		List<ServentInfo> newList = new ArrayList<>();
 		List<ServentInfo> newList2 = new ArrayList<>();
-		
+
 		int myId = AppConfig.myServentInfo.getChordId();
 		for (ServentInfo serventInfo : allNodeInfo) {
 			if (serventInfo.getChordId() < myId) {
@@ -315,16 +321,16 @@ public class ChordState {
 				newList.add(serventInfo);
 			}
 		}
-		
+
 		allNodeInfo.clear();
 		allNodeInfo.addAll(newList);
 		allNodeInfo.addAll(newList2);
 		if (newList2.size() > 0) {
-			predecessorInfo = newList2.get(newList2.size()-1);
+			predecessorInfo = newList2.get(newList2.size() - 1);
 		} else {
-			predecessorInfo = newList.get(newList.size()-1);
+			predecessorInfo = newList.get(newList.size() - 1);
 		}
-		
+
 		updateSuccessorTable();
 	}
 
@@ -340,14 +346,15 @@ public class ChordState {
 			MessageUtil.sendMessage(pm);
 		}
 	}
-	
+
 	/**
 	 * The chord get operation. Gets the value locally if key is ours, otherwise asks someone else to give us the value.
+	 *
 	 * @return <ul>
-	 *			<li>The value, if we have it</li>
-	 *			<li>-1 if we own the key, but there is nothing there</li>
-	 *			<li>-2 if we asked someone else</li>
-	 *		   </ul>
+	 * <li>The value, if we have it</li>
+	 * <li>-1 if we own the key, but there is nothing there</li>
+	 * <li>-2 if we asked someone else</li>
+	 * </ul>
 	 */
 	public int getValue(int key) {
 		if (isKeyMine(key)) {
@@ -357,12 +364,39 @@ public class ChordState {
 				return -1;
 			}
 		}
-		
+
 		ServentInfo nextNode = getNextNodeForKey(key);
 		AskGetMessage agm = new AskGetMessage(AppConfig.myServentInfo.getListenerPort(), nextNode.getListenerPort(), String.valueOf(key));
 		MessageUtil.sendMessage(agm);
-		
+
 		return -2;
 	}
 
+	public void addOwnedItem(MarketItem item) {
+		ownedItems.put(item.getItemId(), item);
+	}
+
+	public void addBackupItem(MarketItem item) {
+		backupItems.put(item.getItemId(), item);
+	}
+
+	public Map<Integer, MarketItem> getOwnedItems()  { return ownedItems; }
+	public Map<Integer, MarketItem> getBackupItems() { return backupItems; }
+
+	// Called on strong failure
+	public void takeoverBackupItems(int deadPort) {
+		if (backupItems.isEmpty())
+			return;
+
+		List<Integer> takenIds = new ArrayList<>();
+		for (MarketItem item : backupItems.values()) {
+			ownedItems.put(item.getItemId(), item);
+			takenIds.add(item.getItemId());
+		}
+		backupItems.clear();
+
+		String ids = takenIds.stream().map(String::valueOf).collect(Collectors.joining(","));
+
+		AppConfig.timestampedStandardPrint("[SYS-BACKUP-TAKEOVER] node:" + deadPort + " item_ids:" + ids);
+	}
 }

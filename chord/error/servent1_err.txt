@@ -1,3 +1,2 @@
-15:42:17 - Couldn't send message: [48|1200|235||ACK|1100|28]
-15:42:17 - Couldn't send message: [48|1200|238||PING|1100|28]
-15:42:17 - Couldn't send message: [48|1200|236||PING|1600|0]
+17:39:17 - Couldn't send message: [48|1200|129||PING|1300|4]
+17:39:18 - Couldn't send message: [48|1200|133||ACK|1300|4]

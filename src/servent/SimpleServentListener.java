@@ -91,6 +91,9 @@ public class SimpleServentListener implements Runnable, Cancellable {
 				case CONFIRM:
 					messageHandler = new ConfirmHandler(clientMessage);
 					break;
+				case REPLICATE:
+					messageHandler = new ReplicateHandler(clientMessage);
+					break;
 				case POISON:
 					break;
 				}
