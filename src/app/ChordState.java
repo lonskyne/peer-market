@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import servent.message.AskGetMessage;
 import servent.message.PutMessage;
@@ -54,7 +55,9 @@ public class ChordState {
 	private List<ServentInfo> allNodeInfo;
 	
 	private Map<Integer, Integer> valueMap;
-	
+
+	private final Map<Integer, Long> lastSeen = new ConcurrentHashMap<>();
+
 	public ChordState() {
 		this.chordLevel = 1;
 		int tmp = CHORD_SIZE;
@@ -101,7 +104,24 @@ public class ChordState {
 			e.printStackTrace();
 		}
 	}
-	
+
+	public void recordHeartbeat(int port) {
+		lastSeen.put(port, System.currentTimeMillis());
+	}
+
+	// called on strong failure
+	public void handleNodeFailure(int deadPort) {
+		allNodeInfo.removeIf(si -> si.getListenerPort() == deadPort);
+		if (!allNodeInfo.isEmpty()) {
+			updateSuccessorTable();
+		}
+		// TODO backup takeover
+	}
+
+	public Map<Integer, Long> getLastSeen() {
+		return lastSeen;
+	}
+
 	public int getChordLevel() {
 		return chordLevel;
 	}

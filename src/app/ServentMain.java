@@ -50,6 +50,11 @@ public class ServentMain {
 		SimpleServentListener simpleListener = new SimpleServentListener();
 		Thread listenerThread = new Thread(simpleListener);
 		listenerThread.start();
+
+		AppConfig.heartbeatWorker = new HeartbeatWorker();
+		Thread heartbeat = new Thread(AppConfig.heartbeatWorker);
+		heartbeat.setDaemon(true);
+		heartbeat.start();
 		
 		CLIParser cliParser = new CLIParser(simpleListener);
 		Thread cliThread = new Thread(cliParser);

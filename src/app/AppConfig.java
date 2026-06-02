@@ -45,9 +45,14 @@ public class AppConfig {
 	public static boolean INITIALIZED = false;
 	public static int BOOTSTRAP_PORT;
 	public static int SERVENT_COUNT;
+	public static int WEAK_FAILURE_THRESHOLD;
+	public static int STRONG_FAILURE_THRESHOLD;
 	
 	public static ChordState chordState;
-	
+
+	public static HeartbeatWorker heartbeatWorker;
+
+
 	/**
 	 * Reads a config file. Should be called once at start of app.
 	 * The config file should be of the following format:
@@ -116,6 +121,20 @@ public class AppConfig {
 		}
 		
 		myServentInfo = new ServentInfo("localhost", serventPort);
+
+		try {
+			WEAK_FAILURE_THRESHOLD  = Integer.parseInt(properties.getProperty("weak_failure_threshold"));
+		} catch (NumberFormatException e) {
+			timestampedErrorPrint("Problem reading weak_failure_threshold. Exiting...");
+			System.exit(0);
+		}
+
+		try {
+			STRONG_FAILURE_THRESHOLD = Integer.parseInt(properties.getProperty("strong_failure_threshold"));
+		} catch (NumberFormatException e) {
+			timestampedErrorPrint("Problem reading strong_failure_threshold. Exiting...");
+			System.exit(0);
+		}
 	}
 	
 }
