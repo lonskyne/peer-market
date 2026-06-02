@@ -372,14 +372,6 @@ public class ChordState {
 		return -2;
 	}
 
-	public void addOwnedItem(MarketItem item) {
-		ownedItems.put(item.getItemId(), item);
-	}
-
-	public void addBackupItem(MarketItem item) {
-		backupItems.put(item.getItemId(), item);
-	}
-
 	public Map<Integer, MarketItem> getOwnedItems()  { return ownedItems; }
 	public Map<Integer, MarketItem> getBackupItems() { return backupItems; }
 
