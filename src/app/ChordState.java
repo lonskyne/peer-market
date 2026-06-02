@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import app.model.MarketItem;
 import servent.message.AskGetMessage;
 import servent.message.PutMessage;
+import servent.message.ReplicateMessage;
 import servent.message.WelcomeMessage;
 import servent.message.util.MessageUtil;
 
@@ -381,9 +382,15 @@ public class ChordState {
 			return;
 
 		List<Integer> takenIds = new ArrayList<>();
+		ServentInfo successor = AppConfig.chordState.getSuccessorTable()[0];
+
 		for (MarketItem item : backupItems.values()) {
 			ownedItems.put(item.getItemId(), item);
 			takenIds.add(item.getItemId());
+
+			if (successor != null) {
+				MessageUtil.sendMessage(new ReplicateMessage(AppConfig.myServentInfo.getListenerPort(), successor.getListenerPort(), item.toString()));
+			}
 		}
 		backupItems.clear();
 

@@ -1,4 +1,6 @@
 pause 5000
-list_item 1 "Golemo Govedo" 2
+search "Golemo Govedo"
 pause 30000
+search "Golemo Govedo"
+pause 7000
 stop
