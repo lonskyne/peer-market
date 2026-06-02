@@ -94,6 +94,12 @@ public class SimpleServentListener implements Runnable, Cancellable {
 				case REPLICATE:
 					messageHandler = new ReplicateHandler(clientMessage);
 					break;
+				case SEARCH:
+					messageHandler = new SearchHandler(clientMessage);
+					break;
+				case SEARCH_RESULT:
+					messageHandler = new SearchResultHandler(clientMessage);
+					break;
 				case POISON:
 					break;
 				}

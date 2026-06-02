@@ -1,5 +1,5 @@
-pause 50000
+pause 40000
 dht_put 2 5
-list_item 1 "Golemo Govedo" 2
-pause 15000
+search "Golemo Govedo"
+pause 25000
 stop
