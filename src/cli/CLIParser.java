@@ -44,6 +44,7 @@ public class CLIParser implements Runnable, Cancellable {
 		commandList.add(new StopCommand(this, listener));
 		commandList.add(new ListItemCommand());
 		commandList.add(new SearchCommand());
+		commandList.add(new SubscribeCommand());
 	}
 	
 	@Override

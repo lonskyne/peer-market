@@ -3,6 +3,8 @@ package cli.command;
 import app.AppConfig;
 import app.ServentInfo;
 import app.model.MarketItem;
+import servent.message.Message;
+import servent.message.NotifyMessage;
 import servent.message.ReplicateMessage;
 import servent.message.util.MessageUtil;
 
@@ -33,7 +35,10 @@ public class ListItemCommand implements CLICommand {
                 MessageUtil.sendMessage(new ReplicateMessage(AppConfig.myServentInfo.getListenerPort(), successor.getListenerPort(), item.toString()));
             }
 
-            // TODO notifySubscribers(item);
+            for (ServentInfo subscriber : AppConfig.chordState.getSubscribers()) {
+                Message notify = new NotifyMessage(AppConfig.myServentInfo.getListenerPort(), subscriber.getListenerPort(), String.valueOf(item.getItemId()));
+                MessageUtil.sendMessage(notify);
+            }
 
         } catch (NumberFormatException e) {
             System.out.println("Item id and quantity must be integers.");

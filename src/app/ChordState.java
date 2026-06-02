@@ -4,11 +4,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.net.UnknownHostException;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -64,6 +60,8 @@ public class ChordState {
 
 	private final Map<Integer, MarketItem> ownedItems = new ConcurrentHashMap<>();
 	private final Map<Integer, MarketItem> backupItems = new ConcurrentHashMap<>();
+
+	private final Set<ServentInfo> subscribers = ConcurrentHashMap.newKeySet();
 
 	public ChordState() {
 		this.chordLevel = 1;
@@ -397,5 +395,13 @@ public class ChordState {
 		String ids = takenIds.stream().map(String::valueOf).collect(Collectors.joining(","));
 
 		AppConfig.timestampedStandardPrint("[SYS-BACKUP-TAKEOVER] node:" + deadPort + " item_ids:" + ids);
+	}
+
+	public void addSubscriber(ServentInfo subscriber) {
+		subscribers.add(subscriber);
+	}
+
+	public Set<ServentInfo> getSubscribers() {
+		return subscribers;
 	}
 }
