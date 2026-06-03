@@ -114,13 +114,22 @@ public class ChordState {
 		lastSeen.put(port, System.currentTimeMillis());
 	}
 
-	// called on strong failure
 	public void handleNodeFailure(int deadPort) {
 		allNodeInfo.removeIf(si -> si.getListenerPort() == deadPort);
+
+		if (predecessorInfo != null && predecessorInfo.getListenerPort() == deadPort) {
+			if (!allNodeInfo.isEmpty()) {
+				predecessorInfo = allNodeInfo.getLast();
+			} else {
+				predecessorInfo = null;
+			}
+		}
+
 		if (!allNodeInfo.isEmpty()) {
 			updateSuccessorTable();
 		}
 		takeoverBackupItems(deadPort);
+		AppConfig.mutexManager.handleNodeFailure(deadPort);
 	}
 
 	public Map<Integer, Long> getLastSeen() {
@@ -149,6 +158,10 @@ public class ChordState {
 
 	public Map<Integer, Integer> getValueMap() {
 		return valueMap;
+	}
+
+	public List<ServentInfo> getAllNodesForBroadcast() {
+		return Collections.unmodifiableList(allNodeInfo);
 	}
 
 	public void setValueMap(Map<Integer, Integer> valueMap) {
@@ -385,6 +398,9 @@ public class ChordState {
 		for (MarketItem item : backupItems.values()) {
 			ownedItems.put(item.getItemId(), item);
 			takenIds.add(item.getItemId());
+
+			int dhtKey = ChordState.chordHash(item.getItemId());
+			putValue(dhtKey, AppConfig.myServentInfo.getListenerPort());
 
 			if (successor != null) {
 				MessageUtil.sendMessage(new ReplicateMessage(AppConfig.myServentInfo.getListenerPort(), successor.getListenerPort(), item.toString()));

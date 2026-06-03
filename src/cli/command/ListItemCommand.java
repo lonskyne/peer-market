@@ -1,6 +1,7 @@
 package cli.command;
 
 import app.AppConfig;
+import app.ChordState;
 import app.ServentInfo;
 import app.model.MarketItem;
 import servent.message.Message;
@@ -25,6 +26,9 @@ public class ListItemCommand implements CLICommand {
             MarketItem item = new MarketItem(parsed.id, parsed.name, parsed.qty, ownerId);
 
             AppConfig.chordState.getOwnedItems().put(parsed.id, item);
+
+            int dhtKey = ChordState.chordHash(parsed.id);
+            AppConfig.chordState.putValue(dhtKey, AppConfig.myServentInfo.getListenerPort());
 
             AppConfig.timestampedStandardPrint("[MARKET-LIST] id=" + parsed.id + " name=" + parsed.name + " qty=" + parsed.qty + " owner=" + ownerId);
 

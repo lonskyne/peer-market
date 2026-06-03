@@ -6,6 +6,7 @@ import java.util.Map.Entry;
 
 import app.AppConfig;
 import app.ServentInfo;
+import app.model.MarketItem;
 import servent.message.Message;
 import servent.message.MessageType;
 import servent.message.NewNodeMessage;

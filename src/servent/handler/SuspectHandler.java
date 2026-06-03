@@ -20,8 +20,9 @@ public class SuspectHandler implements MessageHandler{
                 int suspectedPort = Integer.parseInt(clientMessage.getMessageText());
                 Long seen = AppConfig.chordState.getLastSeen().get(suspectedPort);
                 boolean deadToMe = seen == null || System.currentTimeMillis() - seen >= AppConfig.WEAK_FAILURE_THRESHOLD;
+                boolean alreadySuspected = AppConfig.heartbeatWorker.isSuspected(suspectedPort);
 
-                if (deadToMe) {
+                if (deadToMe || alreadySuspected) {
                     Message confirm = new ConfirmMessage(AppConfig.myServentInfo.getListenerPort(), clientMessage.getSenderPort(), String.valueOf(suspectedPort));
                     MessageUtil.sendMessage(confirm);
                 }

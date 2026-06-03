@@ -1,2 +1,2 @@
-pause 28000
+pause 45000
 stop

@@ -4,6 +4,7 @@ import java.util.Map;
 
 import app.AppConfig;
 import app.ServentInfo;
+import app.model.MarketItem;
 import servent.message.AskGetMessage;
 import servent.message.Message;
 import servent.message.MessageType;
@@ -23,9 +24,13 @@ public class AskGetHandler implements MessageHandler {
 		if (clientMessage.getMessageType() == MessageType.ASK_GET) {
 			try {
 				int key = Integer.parseInt(clientMessage.getMessageText());
+				AppConfig.timestampedStandardPrint("[DEBUG] ASK_GET key=" + key
+						+ " myId=" + AppConfig.myServentInfo.getChordId()
+						+ " predId=" + (AppConfig.chordState.getPredecessor() == null ? "null" : AppConfig.chordState.getPredecessor().getChordId())
+						+ " isKeyMine=" + AppConfig.chordState.isKeyMine(key));
 				if (AppConfig.chordState.isKeyMine(key)) {
-					Map<Integer, Integer> valueMap = AppConfig.chordState.getValueMap(); 
-					int value = -1;
+					Map<Integer, Integer> valueMap = AppConfig.chordState.getValueMap();
+					Integer value = null;
 					
 					if (valueMap.containsKey(key)) {
 						value = valueMap.get(key);
@@ -41,6 +46,8 @@ public class AskGetHandler implements MessageHandler {
 				}
 			} catch (NumberFormatException e) {
 				AppConfig.timestampedErrorPrint("Got ask get with bad text: " + clientMessage.getMessageText());
+			} catch (Exception e) {
+				AppConfig.timestampedErrorPrint("AskGetHandler crashed: " + e.getMessage());
 			}
 			
 		} else {

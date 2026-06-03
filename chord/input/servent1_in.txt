@@ -1,7 +1,6 @@
-pause 10000
+pause 55000
 subscribe localhost:1100
-pause 30000
-pause 5000
-dht_get 2
-pause 20000
+pause 7000
+buy 1 1
+pause 40000
 stop

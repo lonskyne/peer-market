@@ -1,6 +1,6 @@
-pause 5000
-search "Golemo Govedo"
-pause 30000
-search "Golemo Govedo"
-pause 7000
+pause 35000
+subscribe localhost:1100
+pause 27000
+buy 1 1
+pause 40000
 stop

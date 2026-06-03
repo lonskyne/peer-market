@@ -52,6 +52,7 @@ public class AppConfig {
 
 	public static HeartbeatWorker heartbeatWorker;
 
+	public static app.MutexManager mutexManager = new app.MutexManager();
 
 	/**
 	 * Reads a config file. Should be called once at start of app.

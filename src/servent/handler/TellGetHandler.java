@@ -25,6 +25,7 @@ public class TellGetHandler implements MessageHandler {
 						AppConfig.timestampedStandardPrint("No such key: " + key);
 					} else {
 						AppConfig.timestampedStandardPrint(clientMessage.getMessageText());
+						AppConfig.mutexManager.notifyOwnerPortResolved(value);
 					}
 				} catch (NumberFormatException e) {
 					AppConfig.timestampedErrorPrint("Got TELL_GET message with bad text: " + clientMessage.getMessageText());

@@ -51,6 +51,11 @@ public class SimpleServentListener implements Runnable, Cancellable {
 				clientMessage = MessageUtil.readMessage(clientSocket);
 				
 				MessageHandler messageHandler = new NullHandler(clientMessage);
+
+				if (clientMessage == null) {
+					try { clientSocket.close(); } catch (IOException ignored) {}
+					continue;
+				}
 				
 				/*
 				 * Each message type has it's own handler.
@@ -105,6 +110,21 @@ public class SimpleServentListener implements Runnable, Cancellable {
 					break;
 				case NOTIFY:
 					messageHandler = new NotifyHandler(clientMessage);
+					break;
+				case MUTEX_REQUEST:
+					messageHandler = new MutexRequestHandler(clientMessage);
+					break;
+				case MUTEX_REPLY:
+					messageHandler = new MutexReplyHandler(clientMessage);
+					break;
+				case BUY_UPDATE:
+					messageHandler = new BuyUpdateHandler(clientMessage);
+					break;
+				case BUY_REQUEST:
+					messageHandler = new BuyRequestHandler(clientMessage);
+					break;
+				case BUY_RESULT:
+					messageHandler = new BuyResultHandler(clientMessage);
 					break;
 				case POISON:
 					break;
