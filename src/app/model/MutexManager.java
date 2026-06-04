@@ -110,7 +110,11 @@ public class MutexManager {
 
         int ownerPort = resolveOwnerPort(itemId);
 
-        if (ownerPort == AppConfig.myServentInfo.getListenerPort()) {
+        if (ownerPort == -1) {
+            // DHT lookup failed
+            AppConfig.timestampedStandardPrint("[MARKET-BUY-FAIL] item_id:" + itemId + " reason:OWNER_NOT_FOUND");
+
+        } else if (ownerPort == AppConfig.myServentInfo.getListenerPort()) {
             executeBuyLocally(itemId, quantity);
         } else {
             lastBuySuccess = null;
@@ -124,12 +128,19 @@ public class MutexManager {
             MessageUtil.sendMessage(msg);
 
             synchronized (buyResultLock) {
+                long deadline = System.currentTimeMillis() + 10000;
                 while (lastBuySuccess == null) {
+                    long remaining = deadline - System.currentTimeMillis();
+                    if (remaining <= 0) {
+                        AppConfig.timestampedStandardPrint("[MARKET-BUY-FAIL] item_id:" + itemId + " reason:OWNER_UNREACHABLE");
+                        lastBuySuccess = false;
+                        break;
+                    }
                     try {
-                        buyResultLock.wait();
+                        buyResultLock.wait(remaining);
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
-                        return;
+                        break;
                     }
                 }
             }
@@ -155,18 +166,30 @@ public class MutexManager {
     }
 
     private int resolveOwnerPort(int itemId) {
+        // Check if we own the item first
+        if (AppConfig.chordState.getOwnedItems().containsKey(itemId)) {
+            return AppConfig.myServentInfo.getListenerPort();
+        }
+
         int dhtKey = ChordState.chordHash(itemId);
         int val = AppConfig.chordState.getValue(dhtKey);
 
         if (val >= 0) {
-            // Key was local, got port immediately
             return val;
         }
 
+        // val == -2, answer coming async via TellGetHandler
         synchronized (ownerPortLock) {
+            pendingOwnerPort = null;
             while (pendingOwnerPort == null) {
                 try {
-                    ownerPortLock.wait();
+                    ownerPortLock.wait(5000);
+                    if (pendingOwnerPort == null) {
+                        if (AppConfig.chordState.getOwnedItems().containsKey(itemId)) {
+                            return AppConfig.myServentInfo.getListenerPort();
+                        }
+                        return -1;
+                    }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     return -1;

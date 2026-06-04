@@ -16,7 +16,12 @@ public class ReplicateHandler implements MessageHandler {
     public void run() {
         if (clientMessage.getMessageType() == MessageType.REPLICATE) {
             MarketItem item = MarketItem.fromString(clientMessage.getMessageText());
-            AppConfig.chordState.getBackupItems().put(AppConfig.myServentInfo.getChordId(), item);
+
+            MarketItem existing = AppConfig.chordState.getBackupItems().get(item.getItemId());
+
+            if (existing == null || item.getQuantity() < existing.getQuantity()) {
+                AppConfig.chordState.getBackupItems().put(item.getItemId(), item);
+            }
         }
         else {
             AppConfig.timestampedErrorPrint("Replicate handler got a message that is not REPLICATE");

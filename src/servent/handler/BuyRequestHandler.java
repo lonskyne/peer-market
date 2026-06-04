@@ -38,11 +38,15 @@ public class BuyRequestHandler implements MessageHandler {
                 newQuantity = item.getQuantity();
                 success = true;
 
-                // Update backup
+                // Update backup FIRST, before notifying buyer
                 ServentInfo successor = AppConfig.chordState.getSuccessorTable()[0];
-                if (successor != null && successor.getListenerPort() != AppConfig.myServentInfo.getListenerPort()) {
-                    BuyUpdateMessage buMessage = new BuyUpdateMessage(AppConfig.myServentInfo.getListenerPort(), successor.getListenerPort(), itemId, newQuantity);
-                    MessageUtil.sendMessage(buMessage);
+                if (successor != null &&
+                        successor.getListenerPort() != AppConfig.myServentInfo.getListenerPort()) {
+                    MessageUtil.sendMessage(new BuyUpdateMessage(
+                            AppConfig.myServentInfo.getListenerPort(),
+                            successor.getListenerPort(),
+                            itemId, newQuantity
+                    ));
                 }
             }
 

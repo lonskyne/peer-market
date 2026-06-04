@@ -19,6 +19,9 @@ public class BuyUpdateHandler implements MessageHandler {
         if (clientMessage.getMessageType() == MessageType.BUY_UPDATE) {
             BuyUpdateMessage buMessage = (BuyUpdateMessage) clientMessage;
 
+            AppConfig.timestampedStandardPrint("[BUY-UPDATE] item_id:" + buMessage.getItemId()
+                    + " new_qty:" + buMessage.getNewQuantity());
+
             MarketItem backup = AppConfig.chordState.getBackupItems().get(buMessage.getItemId());
             if (backup != null)
                 backup.setQuantity(buMessage.getNewQuantity());

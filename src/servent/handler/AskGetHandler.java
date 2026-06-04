@@ -30,14 +30,17 @@ public class AskGetHandler implements MessageHandler {
 						+ " isKeyMine=" + AppConfig.chordState.isKeyMine(key));
 				if (AppConfig.chordState.isKeyMine(key)) {
 					Map<Integer, Integer> valueMap = AppConfig.chordState.getValueMap();
-					Integer value = null;
-					
+					Integer value = valueMap.getOrDefault(key, -1);
+
 					if (valueMap.containsKey(key)) {
 						value = valueMap.get(key);
 					}
-					
-					TellGetMessage tgm = new TellGetMessage(AppConfig.myServentInfo.getListenerPort(), clientMessage.getSenderPort(),
-															key, value);
+
+					if (value == -1 && AppConfig.chordState.getOwnedItems().containsKey(key)) {
+						value = AppConfig.myServentInfo.getListenerPort();
+					}
+
+					TellGetMessage tgm = new TellGetMessage(AppConfig.myServentInfo.getListenerPort(), clientMessage.getSenderPort(), key, value);
 					MessageUtil.sendMessage(tgm);
 				} else {
 					ServentInfo nextNode = AppConfig.chordState.getNextNodeForKey(key);
